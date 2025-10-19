@@ -620,22 +620,6 @@
                 padding: 6px 12px;
             }
         }
-        
-        .audio-test {
-            position: fixed;
-            bottom: 60px;
-            left: 10px;
-            background: rgba(0,0,0,0.3);
-            color: white;
-            padding: 8px 15px;
-            border-radius: 20px;
-            z-index: 100;
-            backdrop-filter: blur(5px);
-            border: 1px solid rgba(255,255,255,0.2);
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 14px;
-        }
     </style>
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -651,9 +635,6 @@
         <span id="soundIcon">🔊</span>
         <span id="soundText">Âm nhạc</span>
     </div>
-    
-    <!-- Nút kiểm tra âm thanh -->
-    <div class="audio-test" id="audioTest">🔊 Kiểm tra âm thanh</div>
     
     <div class="marquee">
         <span>🌹 Chào cô gái xinh đẹp ! 🌹</span>
@@ -682,7 +663,7 @@
                 💌Gửi cô gái xinh đẹp khi mở được hộp quà này  💌<br><br>
                 Chúc cô gái 20 /10 chúc em một ngày đầy năng lượng 🌹  !<br>
                 <br>Mong mọi điều tốt đẹp nhất sẽ đến với em 💖<br>
-                <br>🌹 Luôn vui vẻ nhé  🌹
+                <br>🌹Luôn vui vẻ nhé🌹
             </div>
         </div>
     </div>
@@ -696,15 +677,17 @@
 
     <!-- Phần tử audio cho âm thanh nền -->
     <audio id="backgroundMusic" loop>
-        <!-- Sử dụng âm thanh trực tuyến -->
+        <!-- Thay thế bằng file âm thanh của bạn -->
         <source src="ey.mp3" type="audio/mpeg">
+        <source src="ey.mp3" type="audio/wav">
         Trình duyệt của bạn không hỗ trợ phát âm thanh.
     </audio>
 
     <!-- Phần tử audio cho âm thanh hiệu ứng -->
-    <audio id="effectSound" preload="auto">
-        <!-- Sử dụng âm thanh hiệu ứng trực tuyến -->
+    <audio id="effectSound">
+        <!-- Thay thế bằng file âm thanh của bạn -->
         <source src="ey.mp3" type="audio/mpeg">
+        <source src="sooo/ey.mp3" type="audio/wav">
         Trình duyệt của bạn không hỗ trợ phát âm thanh.
     </audio>
 
@@ -728,7 +711,6 @@
         const soundText = document.getElementById('soundText');
         const backgroundMusic = document.getElementById('backgroundMusic');
         const effectSound = document.getElementById('effectSound');
-        const audioTest = document.getElementById('audioTest');
 
         let isDragging = false;
         let startX, startY;
@@ -752,33 +734,17 @@
         function initializeAudio() {
             // Thiết lập âm lượng
             backgroundMusic.volume = 0.3;
-            effectSound.volume = 0.7;
-            
-            // Tải trước âm thanh hiệu ứng
-            effectSound.load();
+            effectSound.volume = 0.5;
             
             // Trên thiết bị di động, chỉ phát nhạc khi người dùng tương tác
             if (isMobile) {
                 // Tạo một sự kiện để khởi tạo âm thanh khi người dùng tương tác
                 const initAudioOnInteraction = () => {
                     if (!audioInitialized && soundEnabled) {
-                        // Tạo context âm thanh
-                        const AudioContext = window.AudioContext || window.webkitAudioContext;
-                        const audioContext = new AudioContext();
-                        
-                        // Resume context khi người dùng tương tác
-                        if (audioContext.state === 'suspended') {
-                            audioContext.resume();
-                        }
-                        
                         backgroundMusic.play().catch(e => {
                             console.log('Tự động phát âm thanh bị chặn:', e);
                         });
                         audioInitialized = true;
-                        
-                        // Xóa sự kiện sau khi đã khởi tạo
-                        document.removeEventListener('click', initAudioOnInteraction);
-                        document.removeEventListener('touchstart', initAudioOnInteraction);
                     }
                 };
                 
@@ -812,26 +778,9 @@
         // Phát âm thanh hiệu ứng
         function playEffectSound() {
             if (soundEnabled) {
-                // Đảm bảo âm thanh được tải và sẵn sàng
                 effectSound.currentTime = 0;
-                
-                // Tạo một promise để phát âm thanh
-                const playPromise = effectSound.play();
-                
-                if (playPromise !== undefined) {
-                    playPromise.catch(error => {
-                        console.log('Lỗi phát hiệu ứng âm thanh:', error);
-                        // Thử khởi tạo lại âm thanh nếu có lỗi
-                        initializeAudio();
-                    });
-                }
+                effectSound.play().catch(e => console.log('Lỗi phát hiệu ứng âm thanh:', e));
             }
-        }
-
-        // Kiểm tra âm thanh
-        function testAudio() {
-            playEffectSound();
-            alert("Nếu bạn nghe thấy âm thanh, hệ thống âm thanh đang hoạt động tốt!");
         }
 
         function updateCubeRotation() {
@@ -1010,7 +959,6 @@
         });
 
         soundControl.addEventListener('click', toggleSound);
-        audioTest.addEventListener('click', testAudio);
 
         function createSparkles() {
             for (let i = 0; i < sparkleCount; i++) {
